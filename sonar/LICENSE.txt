@@ -1,0 +1,15 @@
+Sonar SDK
+Copyright (c) 2026 Sunflare
+
+You may use the Sonar SDK in your own projects, free or paid, open or closed, without asking or paying. You may copy its
+files, ship them with your programs, and change the source files in it (the header, the C# and Node.js files, and the
+examples) to suit your project.
+
+If you ship the library or the program from it, ship THIRD-PARTY-NOTICES.txt with them.
+
+Don't present the SDK itself as your own work, or your project as made or approved by Sunflare.
+
+THE SDK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL SUNFLARE BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SDK OR ITS USE.

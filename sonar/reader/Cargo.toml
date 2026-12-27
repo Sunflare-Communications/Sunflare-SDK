@@ -1,0 +1,26 @@
+[package]
+# Sonar's reader: what the PC is playing, from Windows' media sessions or the players on Linux's session bus. A crate of
+# its own, since two things run it: Sunflare Oxide (Sunflare-RS, crates/sonar, where it's changed and tested) and the Sonar
+# SDK (Sunflare-SDK, sonar/reader: a copy, which sonar/take-reader.js there brings up to date). Nothing in it knows about
+# Sunflare's servers.
+name = "sunflare-sonar"
+description = "What this computer is playing: the song, its cover, its place and its buttons, as they change."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+futures.workspace = true
+log.workspace = true
+web-time = "1"
+
+# (both at the app's versions: nothing is built twice)
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media", "Media_Control", "Storage_Streams"] }
+windows-future = "0.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+async-io = "2"
+serde.workspace = true
+zbus = { version = "5", default-features = false, features = ["async-io"] }

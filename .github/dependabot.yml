@@ -1,0 +1,29 @@
+# Dependabot version updates, as in Sunflare's other repos: patch and minor bumps in one PR per folder, majors one PR each.
+# The bot library and Rich Presence have no dependencies.
+
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: "/bots/music-bot"
+    schedule:
+      interval: monthly
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: "/sonar"
+    schedule:
+      interval: monthly
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
