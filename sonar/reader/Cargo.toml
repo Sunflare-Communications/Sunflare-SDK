@@ -1,6 +1,6 @@
 [package]
 # Sonar's reader: what the PC is playing, from Windows' media sessions or the players on Linux's session bus. A crate of
-# its own, since two things run it: Sunflare Oxide (Sunflare-RS, crates/sonar, where it's changed and tested) and the Sonar
+# its own, since two things run it: Sunflare (Sunflare-RS, crates/sonar, where it's changed and tested) and the Sonar
 # SDK (Sunflare-SDK, sonar/reader: a copy, which sonar/take-reader.js there brings up to date). Nothing in it knows about
 # Sunflare's servers.
 name = "sunflare-sonar"

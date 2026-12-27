@@ -1,4 +1,6 @@
 // Sunflare bot SDK for Node.js, 1.0.0 (one file, no dependencies, Node 18+). https://sunflare.me/docs/bots
+// Copyright (c) 2026 Sunflare. Free to use in your own projects, free or paid. The terms are in LICENSE.txt at
+// https://github.com/Sunflare-Communications/Sunflare-SDK/tree/main/bots
 //
 //   const SunflareBot = require('./sunflare-bot');
 //   const bot = new SunflareBot(process.env.SUNFLARE_BOT_TOKEN);

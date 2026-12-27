@@ -1,6 +1,8 @@
 // Sunflare Rich Presence SDK for Node.js, 0.1.0 (one file, no dependencies). https://sunflare.me/docs/rich-presence-sdk
+// Copyright (c) 2026 Sunflare. Free to use in your own projects, free or paid. The terms are in LICENSE.txt at
+// https://github.com/Sunflare-Communications/Sunflare-SDK/tree/main/rich-presence
 //
-// Tells Sunflare Oxide on the same computer what's going on in your game: a line or two about it, how full the party
+// Tells Sunflare on the same computer what's going on in your game: a line or two about it, how full the party
 // is, how long is left, and a Join button for the player's friends. Sunflare shows it to their friends with the game
 // it already shows them playing.
 //

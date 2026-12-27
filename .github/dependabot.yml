@@ -4,18 +4,6 @@
 version: 2
 
 updates:
-  - package-ecosystem: npm
-    directory: "/bots/music-bot"
-    schedule:
-      interval: monthly
-    groups:
-      security:
-        applies-to: security-updates
-        patterns: ["*"]
-      minor-and-patch:
-        applies-to: version-updates
-        update-types: [minor, patch]
-
   - package-ecosystem: cargo
     directory: "/sonar"
     schedule:

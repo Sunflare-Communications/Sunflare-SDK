@@ -20,4 +20,5 @@ menus, events and everything else are in the guide: https://sunflare.me/docs/bot
 |---|---|
 | `sunflare-bot.js` | The library |
 | `example-bot.js` | A few commands, to start from: `node example-bot.js` |
-| `music-bot/` | A bigger one: joins a voice channel and plays music. It has its own README |
+
+Free to use in your own projects, free or paid: see `LICENSE.txt`.

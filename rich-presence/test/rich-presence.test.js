@@ -1,5 +1,5 @@
 'use strict';
-// The Rich Presence SDK for Node (node/sunflare-rich-presence.js), against a stand-in for Sunflare Oxide's pipe
+// The Rich Presence SDK for Node (node/sunflare-rich-presence.js), against a stand-in for Sunflare's pipe
 // that answers the way its game_ipc.rs does: the greeting, the activity, Join, a ping, and a refused id.
 const test = require('node:test');
 const assert = require('node:assert');

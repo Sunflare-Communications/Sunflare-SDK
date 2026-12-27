@@ -13,7 +13,7 @@
 //! On Linux the players on the session bus are listened to the same way (mpris.rs). On the Mac nothing yet (Now Playing
 //! is its own item).
 //!
-//! Sunflare Oxide's Media Presence and the Sonar SDK (Sunflare-SDK, a copy in sonar/reader) both read through this.
+//! Sunflare's Media Presence and the Sonar SDK (Sunflare-SDK, a copy in sonar/reader) both read through this.
 
 use web_time::{Duration, Instant};
 

@@ -28,7 +28,12 @@ presence.Start();
 presence.SetActivity(new Activity { Details = "Ranked, on Mirage", State = "In a party", PartySize = 2, PartyMax = 5 });
 ```
 
-The application id comes from the [Developer Portal](https://sunflare.me/developers). Players need Sunflare Oxide on
-Windows, with Game Details turned on in Settings > Game Activity.
+The application id comes from the [Developer Portal](https://sunflare.me/developers).
+
+**Not in Sunflare yet:** it comes in a later version of the Windows app, so you can build it into your game now. Until a
+player has that version, the SDK keeps looking for it in the background and your game runs as it always did. Players will
+need Game Details turned on in Settings > Game Activity.
 
 The full guide, with the limits and the protocol for other languages: https://sunflare.me/docs/rich-presence-sdk
+
+Free to use in your own projects, free or paid: see `LICENSE.txt`.

@@ -11,6 +11,8 @@ For building on [Sunflare](https://sunflare.me). Three SDKs, each in a folder of
 You only need the folder you want. The bot library and Rich Presence are one file each. Sonar also has a library and a
 program to go with its files, already built for Windows and Linux in the download from its guide.
 
+All three are free to use in your own projects, free or paid. The terms are in each folder's `LICENSE.txt`.
+
 Plugins for the Sunflare app are something else: see [Writing plugins](https://sunflare.me/docs/plugins).
 
 ## Working on them
