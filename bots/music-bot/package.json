@@ -9,6 +9,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "werift": "^0.29.0"
+    "werift": "^0.29.4"
   }
 }
