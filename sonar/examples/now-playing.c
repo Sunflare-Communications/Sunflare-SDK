@@ -1,7 +1,7 @@
 /* What plays on this computer, a line for each change, and its covers as files. Ctrl+C ends it.
- *   Windows (a "x64 Native Tools" prompt):  cl /utf-8 /I..\include now-playing.c ..\windows-x64\sonar.lib
- *                                           (then copy ..\windows-x64\sonar.dll beside now-playing.exe)
- *   Linux:  gcc -I../include now-playing.c -L../linux-x64 -lsonar -Wl,-rpath,'$ORIGIN/../linux-x64' -o now-playing
+ *   Windows (a "x64 Native Tools" prompt):  cl /utf-8 /I..\include now-playing.c ..\windows-x64\sonar-static.lib
+ *   Linux:  gcc -I../include now-playing.c ../linux-x64/libsonar.a -lpthread -ldl -lm -o now-playing
+ * Sonar is in the program then, with nothing to ship beside it.
  */
 #include <stdio.h>
 #include <string.h>

@@ -1,4 +1,4 @@
-// For the SDKs that are downloaded as one zip (sonar/package.js, plugins/package.js).
+// For the SDKs that are downloaded as one file (sonar/package.js, plugins/package.js).
 const zlib = require('zlib');
 
 // A zip of [name, bytes, whether it runs], with Unix file modes, so what runs can be run where it's unpacked.
@@ -37,4 +37,25 @@ function zip(list) {
   return Buffer.concat([...body, entries, end]);
 }
 
-module.exports = { zip };
+// The same list as a .tgz, the form npm installs. (npm pack on Windows would lose which files run.)
+function tgz(list) {
+  const parts = [];
+  for (const [name, bytes, runs] of list) {
+    if (Buffer.byteLength(name) > 100) throw new Error(`too long a name for a .tgz: ${name}`);
+    const head = Buffer.alloc(512);
+    const octal = (n, at, length) => head.write(n.toString(8).padStart(length - 1, '0'), at, 'latin1');
+    head.write(name, 0);
+    octal(runs ? 0o755 : 0o644, 100, 8);
+    octal(0, 108, 8);
+    octal(0, 116, 8);
+    octal(bytes.length, 124, 12);
+    octal(Math.floor(Date.now() / 1000), 136, 12);
+    head.write(' '.repeat(8) + '0', 148, 'latin1'); // a file; the sum counts its own place as spaces
+    head.write('ustar\x0000', 257, 'latin1');
+    head.write(`${head.reduce((a, b) => a + b, 0).toString(8).padStart(6, '0')}\0 `, 148, 'latin1');
+    parts.push(head, bytes, Buffer.alloc(-bytes.length & 511));
+  }
+  return zlib.gzipSync(Buffer.concat([...parts, Buffer.alloc(1024)]), { level: 9 });
+}
+
+module.exports = { zip, tgz };

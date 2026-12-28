@@ -1,4 +1,4 @@
-// Sonar SDK for C#, 0.1.1 (this file and sonar.dll or libsonar.so; .NET Standard 2.0 and C# 7.3, no packages).
+// Sonar SDK for C#, 0.2.0 (this file and sonar.dll or libsonar.so; .NET Standard 2.0 and C# 7.3, no packages).
 // https://sunflare.me/docs/sonar-sdk
 //
 // What this computer is playing, in any app that shows up in the system's own media controls (Spotify, a browser,
@@ -12,7 +12,8 @@
 //   ...
 //   sonar.Dispose();   // when your program closes
 //
-// Put the library where your program finds it: beside the .exe, or in a Unity project's Assets/Plugins. It listens on a
+// The Sunflare.Sonar package has this file and the library for both systems. On its own, put the library where your
+// program finds it: beside the .exe, or in a Unity project's Assets/Plugins. It listens on a
 // thread of its own. Events come on the thread that called Start() when it has a SynchronizationContext (a UI thread, a
 // game engine's main thread), else on that thread of its own. Nothing goes over the network.
 
@@ -90,7 +91,7 @@ namespace Sunflare.Sonar
     /// <summary>Listens to this computer's media players.</summary>
     public sealed class SonarClient : IDisposable
     {
-        public const string Version = "0.1.1";
+        public const string Version = "0.2.0";
 
         readonly object gate = new object();
         readonly SynchronizationContext given;

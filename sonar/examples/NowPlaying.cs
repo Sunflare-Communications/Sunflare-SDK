@@ -1,6 +1,6 @@
 // What plays on this computer, a line for each change. Enter plays or pauses, q and Enter ends it.
-// In a console project: add this file and csharp/Sonar.cs, and copy sonar.dll (Windows) or libsonar.so (Linux) to the
-// folder your program is built into.
+// In a console project: this file and the Sunflare.Sonar package. Without the package: this file and csharp/Sonar.cs, with
+// sonar.dll (Windows) or libsonar.so (Linux) copied to the folder your program is built into.
 using System;
 using Sunflare.Sonar;
 

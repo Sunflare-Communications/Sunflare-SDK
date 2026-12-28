@@ -1,19 +1,22 @@
-// The Sonar SDK's download, for Windows and Linux x64 in one zip:
-//   target/sonar-dist/sonar-sdk-<version>.zip     sonar-sdk-<version>/ with README.md, LICENSE.txt, THIRD-PARTY-NOTICES.txt,
-//                                                 include/, csharp/, node/, examples/, windows-x64/ and linux-x64/
+// What the Sonar SDK is handed out as, for Windows and Linux x64, in target/sonar-dist/:
+//   sonar-sdk-<version>.zip          everything: README.md, LICENSE.txt, THIRD-PARTY-NOTICES.txt, CMakeLists.txt, include/,
+//                                    csharp/, node/, examples/, windows-x64/ and linux-x64/ (and the same unpacked, beside it)
+//   sunflare-sonar-<version>.tgz     the package for Node.js and Electron: npm install <it>
+//   Sunflare.Sonar.<version>.nupkg   the package for .NET
 //   node package.js [--no-build] [--linux <folder>]
 // Builds the SDK for Windows at below-normal priority (unless --no-build) into a folder of its own under the target folder,
 // since its flags aren't a plain build's: the C runtime built in, so sonar.dll needs no Visual C++ redistributable, and
-// this PC's folders left out. <folder> has libsonar.so and sonar-cli from build-linux.sh; without it the zip is for Windows
-// alone, and named so. Nothing is published from here: the site serves the zip from Sunflare's public/sdk/.
+// this PC's folders left out. <folder> has libsonar.so, libsonar.a and sonar-cli from build-linux.sh; without it there's a zip
+// for Windows alone, named so, and no packages. Nothing is published from here: the files go on the repo's releases page, as
+// sonar-<version>, and the site serves them from Sunflare's public/sdk/.
 //
-// A new version: node take-reader.js, then the number in Cargo.toml, include/sonar.h, csharp/Sonar.cs, node/sonar.js and
-// README.md, cargo test --workspace, build-linux.sh on Linux, and this.
+// A new version: node take-reader.js, then the number in Cargo.toml and in the files listed below (NAMES_IT), cargo test
+// --workspace, build-linux.sh on Linux, this, and node --test, which tries what came out.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { zip } = require('../zip.js');
+const { zip, tgz } = require('../zip.js');
 
 const root = fs.realpathSync.native(__dirname);
 const target = path.join(path.resolve(root, process.env.CARGO_TARGET_DIR || 'target'), 'sonar-sdk');
@@ -28,7 +31,8 @@ const stale = require('./take-reader.js').differ();
 if (stale && stale.length) fail(`the app's reader has changed since (${stale.join(', ')}): node take-reader.js, then give the SDK a new version`);
 
 // every file that names the version says this one
-for (const f of ['include/sonar.h', 'csharp/Sonar.cs', 'node/sonar.js', 'README.md']) {
+const NAMES_IT = ['include/sonar.h', 'csharp/Sonar.cs', 'csharp/Sunflare.Sonar.csproj', 'node/sonar.js', 'node/sonar.d.ts', 'node/package.json', 'CMakeLists.txt', 'README.md'];
+for (const f of NAMES_IT) {
   const said = [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/\b\d+\.\d+\.\d+\b/g)].map(m => m[0]);
   if (!said.length || said.some(v => v !== version)) fail(`${f} says ${said.join(', ') || 'no version'}, not ${version}`);
 }
@@ -41,7 +45,10 @@ if (!args.includes('--no-build')) {
     ...process.env, CARGO_TARGET_DIR: target,
     CARGO_ENCODED_RUSTFLAGS: ['-Ctarget-feature=+crt-static', '-Clink-arg=/PDBALTPATH:%_PDB%', ...names.map(([folder, name]) => `--remap-path-prefix=${folder}=${name}`)].join('\x1f'),
   };
-  if (spawnSync('cargo', ['build', '--release', '--locked', '-p', 'sonar-sdk'], { cwd: root, stdio: 'inherit', env }).status !== 0) fail('the build failed');
+  // the static library first: the plain build after it leaves its sonar.lib alone (its own is sonar.dll.lib)
+  for (const what of [['rustc', '--lib', '--crate-type', 'staticlib'], ['build']]) {
+    if (spawnSync('cargo', [...what, '--release', '--locked', '-p', 'sonar-sdk'], { cwd: root, stdio: 'inherit', env }).status !== 0) fail('the build failed');
+  }
 }
 
 const files = []; // [path in the zip, bytes, runs]
@@ -49,9 +56,11 @@ const add = (to, from, runs) => files.push([to, fs.readFileSync(from), !!runs]);
 const built = path.join(target, 'release');
 add('windows-x64/sonar.dll', path.join(built, 'sonar.dll'));
 add('windows-x64/sonar.lib', path.join(built, 'sonar.dll.lib'));
+add('windows-x64/sonar-static.lib', path.join(built, 'sonar.lib'));
 add('windows-x64/sonar-cli.exe', path.join(built, 'sonar-cli.exe'));
 if (linux) {
   add('linux-x64/libsonar.so', path.join(linux, 'libsonar.so'), true);
+  add('linux-x64/libsonar.a', path.join(linux, 'libsonar.a'));
   add('linux-x64/sonar-cli', path.join(linux, 'sonar-cli'), true);
 }
 // no folder of this PC or of the Linux machine in what ships
@@ -62,19 +71,30 @@ for (const [name, bytes] of files) {
   }
 }
 for (const folder of ['include', 'csharp', 'node', 'examples']) {
-  for (const f of fs.readdirSync(path.join(root, folder)).sort()) add(`${folder}/${f}`, path.join(root, folder, f));
+  for (const f of fs.readdirSync(path.join(root, folder)).sort()) if (f !== 'bin' && f !== 'obj') add(`${folder}/${f}`, path.join(root, folder, f));
 }
-add('README.md', path.join(root, 'README.md'));
-add('LICENSE.txt', path.join(root, 'LICENSE.txt'));
+for (const f of ['CMakeLists.txt', 'README.md', 'LICENSE.txt']) add(f, path.join(root, f));
 files.push(['THIRD-PARTY-NOTICES.txt', Buffer.from(notices()), false]);
 
 const dist = path.join(root, 'target', 'sonar-dist');
-fs.mkdirSync(dist, { recursive: true });
 const name = `sonar-sdk-${version}${linux ? '' : '-windows'}`;
-const out = path.join(dist, `${name}.zip`);
-fs.writeFileSync(out, zip(files.map(([f, bytes, runs]) => [`${name}/${f}`, bytes, runs])));
-for (const [f, bytes] of files) console.log(`${String(bytes.length).padStart(9)}  ${f}`);
-console.log(`${out}  ${fs.statSync(out).size} bytes`);
+fs.rmSync(dist, { recursive: true, force: true });
+for (const [f, bytes] of files) {
+  const to = path.join(dist, name, f);
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.writeFileSync(to, bytes);
+  console.log(`${String(bytes.length).padStart(9)}  ${f}`);
+}
+fs.writeFileSync(path.join(dist, `${name}.zip`), zip(files.map(([f, bytes, runs]) => [`${name}/${f}`, bytes, runs])));
+if (linux) {
+  // sonar.js finds the program in the folders beside it
+  const inNpm = f => (f.startsWith('node/') ? f.slice(5) : /sonar-cli|^[^/]+\.(md|txt)$/.test(f) && f !== 'CMakeLists.txt' ? f : null);
+  fs.writeFileSync(path.join(dist, `sunflare-sonar-${version}.tgz`), tgz(files.filter(([f]) => inNpm(f)).map(([f, bytes, runs]) => [`package/${inNpm(f)}`, bytes, runs])));
+  const work = path.join(root, 'target', 'sonar-dotnet');
+  const pack = ['pack', path.join(root, 'csharp', 'Sunflare.Sonar.csproj'), '-c', 'Release', '--nologo', '-v', 'quiet', '--artifacts-path', work, '-o', dist, `-p:SonarSdk=${path.join(dist, name).replace(/\\/g, '/')}`];
+  if (spawnSync('dotnet', pack, { cwd: root, stdio: 'inherit' }).status !== 0) fail('dotnet pack failed');
+}
+for (const f of fs.readdirSync(dist).filter(f => f !== name)) console.log(`${path.join(dist, f)}  ${fs.statSync(path.join(dist, f)).size} bytes`);
 
 // The licences of the crates that end up in the library and the program, each text once with the crates it's for.
 function notices() {

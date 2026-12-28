@@ -1,4 +1,4 @@
-/* Sonar SDK 0.1.1: what this computer is playing, for any project. https://sunflare.me/docs/sonar-sdk
+/* Sonar SDK 0.2.0: what this computer is playing, for any project. https://sunflare.me/docs/sonar-sdk
  *
  * The song that plays in any app that shows up in the system's own media controls (Spotify, a browser, VLC...), its
  * cover, where it is, and the player's buttons, as they change. Windows 10 and 11, and Linux. It reads what the players
@@ -11,14 +11,19 @@
  *             printf("%s by %s\n", e->title, e->artist);
  *     sonar_free(s);
  *
- * Link with sonar.lib and ship sonar.dll beside your program (Windows), or link with libsonar.so (Linux). Texts are
- * UTF-8. In a game, call sonar_next(s, 0) once a frame until it returns NULL, with no thread of your own.
+ * Link with sonar-static.lib (Windows, Visual C++) or libsonar.a (Linux), and Sonar is part of your program: nothing to
+ * ship beside it. Or link with sonar.lib and ship sonar.dll, or with libsonar.so. Texts are UTF-8. In a game, call
+ * sonar_next(s, 0) once a frame until it returns NULL, with no thread of your own.
  */
 #ifndef SONAR_H
 #define SONAR_H
 
 #include <stddef.h>
 #include <stdint.h>
+
+#ifdef _MSC_VER
+#pragma comment(lib, "ntdll.lib") /* a part of Windows that sonar-static.lib uses */
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -79,7 +84,7 @@ typedef struct sonar_event {
     size_t art_size;
 } sonar_event;
 
-/* The SDK's version, "0.1.1". */
+/* The SDK's version, "0.2.0". */
 const char *sonar_version(void);
 
 /* Starts listening. skip: the players to pass over, by their app, one on each line; NULL for none. NULL when this system

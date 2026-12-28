@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The NuGet package (../package.js makes it). In the SDK's download you can also point a <ProjectReference> at this
+       file: sonar.dll or libsonar.so then lands beside your program by itself. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Version>0.2.0</Version>
+    <Authors>Sunflare</Authors>
+    <Description>What this computer is playing: the song, its cover, its place and its buttons, as they change. Windows and Linux, x64.</Description>
+    <PackageProjectUrl>https://sunflare.me/docs/sonar-sdk</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Sunflare-Communications/Sunflare-SDK</RepositoryUrl>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <DebugType>none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <SonarSdk Condition="'$(SonarSdk)' == ''">$(MSBuildThisFileDirectory)..</SonarSdk>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(SonarSdk)/windows-x64/sonar.dll" Link="sonar.dll" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes/win-x64/native/sonar.dll" />
+    <None Include="$(SonarSdk)/linux-x64/libsonar.so" Link="libsonar.so" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes/linux-x64/native/libsonar.so" />
+    <None Include="$(SonarSdk)/README.md;$(SonarSdk)/LICENSE.txt;$(SonarSdk)/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

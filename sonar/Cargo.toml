@@ -3,7 +3,7 @@ members = ["reader"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 # its own words: LICENSE.txt
 license = "LicenseRef-Sunflare-Sonar-SDK"
@@ -18,16 +18,20 @@ serde_json = "1"
 [package]
 # The Sonar SDK: Sonar's reader (reader/) for other people's projects, as a library any language can load (sonar.dll,
 # libsonar.so; include/sonar.h) and a program that writes what plays as lines of JSON (sonar-cli). The one-file wrappers
-# are in csharp/ and node/. `node package.js` puts the download together.
+# are in csharp/ and node/. `node package.js` puts the download and the packages together. A project in Rust depends on
+# this crate as it is (README.md).
 name = "sonar-sdk"
 description = "What this computer is playing, for any project: the song, its cover, its place and its buttons."
 version.workspace = true
 edition.workspace = true
+# (what its crates ask for, on Linux)
+rust-version = "1.89"
 license.workspace = true
 publish.workspace = true
 
 [lib]
 name = "sonar"
+# (the static library is built by package.js and build-linux.sh, with --crate-type staticlib)
 crate-type = ["cdylib", "rlib"]
 # (its docs would land on sonar-cli's)
 doc = false

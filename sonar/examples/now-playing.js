@@ -1,8 +1,7 @@
 // What plays on this computer, a line for each change. Space plays or pauses, n is the next song, p the one before,
 // q ends it.  node now-playing.js
 'use strict';
-const path = require('path');
-const { Sonar } = require(path.join(__dirname, '..', 'node', 'sonar.js'));
+const { Sonar } = require('../node/sonar.js'); // with the package: require('sunflare-sonar')
 
 const sonar = new Sonar().start();
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;

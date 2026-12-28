@@ -1,4 +1,4 @@
-// Sonar SDK for Node.js, 0.1.1 (this file and the sonar-cli program, no packages). https://sunflare.me/docs/sonar-sdk
+// Sonar SDK for Node.js, 0.2.0 (this file and the sonar-cli program, no packages). https://sunflare.me/docs/sonar-sdk
 //
 // What this computer is playing, in any app that shows up in the system's own media controls (Spotify, a browser,
 // VLC...): the song, its cover, where it is, and the player's buttons, as they change. Windows 10 and 11, and Linux.
@@ -18,11 +18,13 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
 
-const VERSION = '0.1.1';
+const VERSION = '0.2.0';
 const BUTTONS = ['playpause', 'next', 'previous', 'shuffle', 'repeat'];
 
-/** Where sonar-cli is: beside this file, or where the SDK's download has it. */
+/** Where sonar-cli is: beside this file, or where the package and the SDK's download have it. null: not there, or none for this system. */
 function findProgram() {
+  // (Windows on ARM runs programs for x64 too)
+  if (process.platform !== 'win32' && !(process.platform === 'linux' && process.arch === 'x64')) return null;
   const name = process.platform === 'win32' ? 'sonar-cli.exe' : 'sonar-cli';
   const folder = process.platform === 'win32' ? 'windows-x64' : 'linux-x64';
   const places = [path.join(__dirname, name), path.join(__dirname, folder, name), path.join(__dirname, '..', folder, name)]
@@ -66,7 +68,7 @@ class Sonar extends EventEmitter {
   start() {
     if (this._child) return this;
     const program = this._path || findProgram();
-    if (!program) throw new Error("sonar-cli isn't beside sonar.js or in the SDK's folders: give its place as { path }");
+    if (!program) throw new Error("sonar-cli isn't beside sonar.js or in the SDK's folders, or there's none for this system (it runs on Windows and on Linux x64). Give its place as { path }");
     const args = this._skip.flatMap(a => ['--skip', a]);
     if (this._art) args.push('--art');
     const child = spawn(program, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
