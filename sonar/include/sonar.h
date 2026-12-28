@@ -1,4 +1,4 @@
-/* Sonar SDK 0.2.0: what this computer is playing, for any project. https://sunflare.me/docs/sonar-sdk
+/* Sonar SDK 0.2.1: what this computer is playing, for any project. https://sunflare.me/docs/sonar-sdk
  *
  * The song that plays in any app that shows up in the system's own media controls (Spotify, a browser, VLC...), its
  * cover, where it is, and the player's buttons, as they change. Windows 10 and 11, and Linux. It reads what the players
@@ -84,7 +84,7 @@ typedef struct sonar_event {
     size_t art_size;
 } sonar_event;
 
-/* The SDK's version, "0.2.0". */
+/* The SDK's version, "0.2.1". */
 const char *sonar_version(void);
 
 /* Starts listening. skip: the players to pass over, by their app, one on each line; NULL for none. NULL when this system

@@ -1,6 +1,6 @@
 {
   "name": "sunflare-sonar",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "What this computer is playing: the song, its cover, its place and its buttons, as they change. Windows and Linux.",
   "main": "sonar.js",
   "types": "sonar.d.ts",

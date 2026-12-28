@@ -1,5 +1,5 @@
 # Sonar in a CMake project, for the SDK's download (the libraries aren't in the source):
-#   add_subdirectory(sonar-sdk-0.2.0)
+#   add_subdirectory(sonar-sdk-0.2.1)
 #   target_link_libraries(your_program sonar)
 # Sonar becomes part of your program: nothing to ship beside it.
 cmake_minimum_required(VERSION 3.15)

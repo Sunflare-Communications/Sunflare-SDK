@@ -1,4 +1,4 @@
-# Sonar SDK 0.2.0
+# Sonar SDK 0.2.1
 
 What this computer is playing, for any project: the song, its cover, where it is, and the player's buttons, as they
 change. It's the part of Sunflare that reads what you're listening to, as a library that stands on its own: Sunflare
@@ -11,14 +11,14 @@ MPRIS, which is nearly all of them), 64-bit Intel and AMD.
 ## Add it to your project
 
 Everything it needs is inside, for both systems. The files are on the
-[releases page](https://github.com/Sunflare-Communications/Sunflare-SDK/releases/tag/sonar-0.2.0).
+[releases page](https://github.com/Sunflare-Communications/Sunflare-SDK/releases/tag/sonar-0.2.1).
 
 | Your project | Do this |
 |---|---|
-| Node.js, Electron | `npm install https://github.com/Sunflare-Communications/Sunflare-SDK/releases/download/sonar-0.2.0/sunflare-sonar-0.2.0.tgz` |
-| .NET | Download `Sunflare.Sonar.0.2.0.nupkg` into a folder, then `dotnet add package Sunflare.Sonar --source <that folder>` |
-| C, C++ | Unpack `sonar-sdk-0.2.0.zip` and link with `sonar-static.lib` or `libsonar.a`, or use its `CMakeLists.txt` |
-| Rust | `cargo add sonar-sdk --git https://github.com/Sunflare-Communications/Sunflare-SDK --tag sonar-0.2.0` |
+| Node.js, Electron | `npm install https://github.com/Sunflare-Communications/Sunflare-SDK/releases/download/sonar-0.2.1/sunflare-sonar-0.2.1.tgz` |
+| .NET | Download `Sunflare.Sonar.0.2.1.nupkg` into a folder, then `dotnet add package Sunflare.Sonar --source <that folder>` |
+| C, C++ | Unpack `sonar-sdk-0.2.1.zip` and link with `sonar-static.lib` or `libsonar.a`, or use its `CMakeLists.txt` |
+| Rust | `cargo add sonar-sdk --git https://github.com/Sunflare-Communications/Sunflare-SDK --tag sonar-0.2.1` |
 | Unity | From the zip: `Sonar.cs` into your scripts, `sonar.dll` and `libsonar.so` into `Assets/Plugins` |
 | Anything else | From the zip: `sonar-cli`, one program that writes a line of JSON for each change |
 
@@ -80,7 +80,7 @@ gcc -Iinclude your.c linux-x64/libsonar.a -lpthread -ldl -lm -o your-program
 With CMake:
 
 ```cmake
-add_subdirectory(sonar-sdk-0.2.0)
+add_subdirectory(sonar-sdk-0.2.1)
 target_link_libraries(your_program sonar)
 ```
 

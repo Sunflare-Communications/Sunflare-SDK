@@ -1,4 +1,4 @@
-// Sonar SDK for Node.js, 0.2.0: the types of sonar.js.
+// Sonar SDK for Node.js, 0.2.1: the types of sonar.js.
 import { EventEmitter } from 'events';
 
 export type Button = 'playpause' | 'next' | 'previous' | 'shuffle' | 'repeat';

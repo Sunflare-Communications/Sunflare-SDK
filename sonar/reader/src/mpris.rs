@@ -1,6 +1,6 @@
 //! Linux's reader: the media players on the session bus (MPRIS), listened to straight from here. A player says itself
 //! what changed (PropertiesChanged, Seeked), so a new song, play or pause and a seek arrive at once; between changes the
-//! only traffic is one question a beat, for the place of the one that plays. Main asks playerctl instead, about ten
+//! only traffic is one question a beat, for the place of the one that plays and what else it says by then. Main asks playerctl instead, about ten
 //! programs started every 5 seconds, and has the news up to 5 seconds late.
 //!
 //! Which player is shown is main's rule (pick_best_player): the first that plays, else the first that's paused, passing
@@ -157,6 +157,13 @@ mod bus {
     const PROPS: &str = "org.freedesktop.DBus.Properties";
     /// Reports of a burst (a track change says several things) go out as one, this soon after the first.
     const SOON: Duration = Duration::from_millis(15);
+    /// A new song's player is asked again this soon: VLC guesses the length of some files, and puts it right within
+    /// moments without a word.
+    const AGAIN: Duration = Duration::from_millis(1000);
+    /// ... and then goes on by a hair for as long as it plays: a length this close to the one it gave is the same.
+    const HAIR_US: i64 = 1_000_000;
+    /// A song without a cover is said to have none after this long, as on Windows: Chrome names it a moment later.
+    const COVER: Duration = Duration::from_millis(2500);
     /// An end or a pause has to last this long: between two songs some players stop for a moment.
     const SURE: Duration = Duration::from_millis(40);
 
@@ -214,6 +221,7 @@ mod bus {
                 "Metadata" => {
                     let Value::Dict(d) = &**v else { continue };
                     let was = (std::mem::take(&mut p.title), std::mem::take(&mut p.artist));
+                    let length = p.length_us;
                     p.album.clear();
                     p.art.clear();
                     p.length_us = 0;
@@ -227,7 +235,11 @@ mod bus {
                             _ => {}
                         }
                     }
-                    another |= was != (p.title.clone(), p.artist.clone());
+                    let new = was != (p.title.clone(), p.artist.clone());
+                    if !new && length > 0 && p.length_us > 0 && (p.length_us - length).abs() < HAIR_US {
+                        p.length_us = length;
+                    }
+                    another |= new;
                 }
                 "Shuffle" => p.shuffle = flag(v),
                 "LoopStatus" => p.repeat = Some(text(v)).filter(|s| !s.is_empty()),
@@ -263,6 +275,19 @@ mod bus {
                 p.place = Some((whole(&v), Instant::now()));
             }
         }
+    }
+
+    /// Its place, which it doesn't tell of itself, and the rest with it.
+    async fn look(conn: &Connection, p: &mut Player) {
+        if let Some(m) = ask(conn, &p.owner, "GetAll", &(PLAYER,)).await {
+            if let Ok(said) = m.body().deserialize::<HashMap<String, OwnedValue>>() {
+                take(p, &said, Instant::now());
+                if said.contains_key("Position") {
+                    return;
+                }
+            }
+        }
+        place(conn, p).await;
     }
 
     /// Everything a player says of itself.
@@ -309,8 +334,10 @@ mod bus {
         let mut beat_at = Instant::now();
         let mut soon: Option<Instant> = None;
         let mut stopped: Option<Instant> = None;
+        // the song that has no cover so far, and until when that's waited for
+        let mut bare: Option<(String, Instant)> = None;
         loop {
-            let next = soon.map_or(beat_at, |s| s.min(beat_at));
+            let next = [soon, bare.as_ref().map(|b| b.1)].into_iter().flatten().fold(beat_at, Instant::min);
             let mut timer = std::pin::pin!(FutureExt::fuse(async_io::Timer::at(next)));
             let mut news = false;
             futures::select! {
@@ -376,15 +403,14 @@ mod bus {
                 soon.get_or_insert(now + SOON);
             }
             let is_beat = now >= beat_at;
-            if !is_beat && soon.is_none_or(|s| now < s) {
+            if !is_beat && soon.is_none_or(|s| now < s) && bare.as_ref().is_none_or(|b| now < b.1) {
                 continue;
             }
             soon = None;
             if is_beat {
-                // the place, asked for: it's the one thing a player doesn't tell of itself
                 let name = best(&players, &skip).map(|p| p.name.clone());
                 if let Some(p) = players.iter_mut().find(|p| Some(&p.name) == name.as_ref()) {
-                    place(&conn, p).await;
+                    look(&conn, p).await;
                 }
             }
             let now = Instant::now();
@@ -411,7 +437,9 @@ mod bus {
             let from = player.map(|p| (format!("{}::{}", p.title, p.artist), p.art.clone()));
             let mut arts = told.as_mut().and_then(|t| t.art.take());
             if is_beat || !same {
-                beat_at = now + beat;
+                let song = |m: &Option<Media>| m.as_ref().map(|m| (m.title.clone(), m.artist.clone()));
+                let new = media.is_some() && told.as_ref().and_then(|t| song(&t.what)) != song(&media);
+                beat_at = now + if new { beat.min(AGAIN) } else { beat };
                 if out.unbounded_send(Report::Media(media.clone())).is_err() {
                     return Ok(());
                 }
@@ -422,11 +450,24 @@ mod bus {
                 Some((key, url)) => {
                     let id = format!("{key}\n{url}");
                     if arts.as_deref() != Some(id.as_str()) {
-                        let _ = out.unbounded_send(Report::Art { key, art: art(&url) });
-                        arts = Some(id);
+                        let art = art(&url);
+                        // (a web address stays one: that song's cover isn't coming)
+                        let until = match &bare {
+                            _ if art.is_some() || url.starts_with("http") => now,
+                            Some((song, until)) if *song == key => *until,
+                            _ => now + COVER,
+                        };
+                        if now < until {
+                            bare = Some((key, until));
+                        } else {
+                            let _ = out.unbounded_send(Report::Art { key, art });
+                            (arts, bare) = (Some(id), None);
+                        }
+                    } else {
+                        bare = None;
                     }
                 }
-                None => arts = None,
+                None => (arts, bare) = (None, None),
             }
             if let Some(t) = &mut told {
                 t.art = arts;
@@ -544,6 +585,8 @@ mod tests {
             status: String,
             song: u32,
             place: i64,
+            length: i64,
+            art: String,
         }
         #[zbus::interface(name = "org.mpris.MediaPlayer2.Player")]
         impl Stand {
@@ -554,13 +597,17 @@ mod tests {
             #[zbus(property)]
             fn metadata(&self) -> HashMap<String, OwnedValue> {
                 let v = |v: Value| v.try_to_owned().unwrap();
-                HashMap::from([
+                let mut said = HashMap::from([
                     ("mpris:trackid".into(), v(ObjectPath::try_from("/t/1").unwrap().into())),
                     ("xesam:title".into(), v(format!("Song {}", self.song).into())),
                     ("xesam:artist".into(), v(vec!["A", "B"].into())),
                     ("xesam:album".into(), v("Album".into())),
-                    ("mpris:length".into(), v(200_000_000i64.into())),
-                ])
+                    ("mpris:length".into(), v(self.length.into())),
+                ]);
+                if !self.art.is_empty() {
+                    said.insert("mpris:artUrl".into(), v(self.art.as_str().into()));
+                }
+                said
             }
             #[zbus(property(emits_changed_signal = "false"))]
             fn position(&self) -> i64 {
@@ -572,7 +619,7 @@ mod tests {
             }
         }
         let conn = async_io::block_on(async {
-            let stand = Stand { status: "Playing".into(), song: 1, place: 5_000_000 };
+            let stand = Stand { status: "Playing".into(), song: 1, place: 5_000_000, length: 200_000_000, art: String::new() };
             zbus::connection::Builder::session()?.name("org.mpris.MediaPlayer2.sfstand.instance9")?.serve_at("/org/mpris/MediaPlayer2", stand)?.build().await
         })
         .unwrap();
@@ -618,7 +665,58 @@ mod tests {
         assert!(next(500).0.is_none());
         watch.skip(vec![]);
         assert!(next(500).0.is_some());
+        // a length it puts right without a word: known a moment into the song, and a hair's difference is none
+        change(&|s| (s.status, s.song, s.place, s.length) = ("Playing".into(), 3, 0, 230_000_000), 0);
+        change(&|_| {}, 1);
+        let mut until = |what: &dyn Fn(&crate::Media) -> bool, within: u64| {
+            let t = Instant::now();
+            while !next(within).0.is_some_and(|m| what(&m)) {
+                assert!(t.elapsed() < Duration::from_millis(within));
+            }
+            t.elapsed()
+        };
+        until(&|m| m.title == "Song 3" && m.duration_ms == 230_000, 500);
+        let quiet = |f: &dyn Fn(&mut Stand)| async_io::block_on(async { f(&mut *conn.object_server().interface::<_, Stand>("/org/mpris/MediaPlayer2").await.unwrap().get_mut().await) });
+        quiet(&|s| s.length = 200_300_000);
+        let took = until(&|m| m.duration_ms == 200_300, 1500);
+        eprintln!("the right length after {took:?}");
+        quiet(&|s| s.length = 200_290_000);
+        change(&|_| {}, 0);
+        // a cover that comes a moment after its song, with no word of "none" before it; and a song without one
+        let dir = std::env::temp_dir().join(format!("sf-mpris-bus-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.png"), b"\x89PNG\r\n1").unwrap();
+        let mut cover = |song: &str, within: u64| {
+            let t = Instant::now();
+            loop {
+                match reports.try_recv() {
+                    Ok(Report::Art { key, art }) if key.starts_with(song) => return (art.is_some(), t.elapsed()),
+                    Ok(Report::Media(Some(m))) => assert!(m.duration_ms == 200_300 || m.title != "Song 3", "{m:?}"),
+                    Ok(_) => {}
+                    Err(_) => assert!(t.elapsed() < Duration::from_millis(within), "a word of {song}'s cover within {within} ms"),
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        };
+        change(&|s| s.song = 4, 0);
+        std::thread::sleep(Duration::from_millis(100));
+        let url = format!("file://{}/a.png", dir.display());
+        change(&|s| s.art = url.clone(), 0);
+        let (some, took) = cover("Song 4", 500);
+        eprintln!("a late cover after {took:?}");
+        assert!(some);
+        change(&|s| (s.song, s.art) = (5, String::new()), 0);
+        let (some, took) = cover("Song 5", 4000);
+        eprintln!("no cover, said after {took:?}");
+        assert!(!some && took > Duration::from_millis(2300));
+        change(&|s| (s.song, s.art) = (6, "https://i.scdn.co/image/ab67".into()), 0);
+        assert!(matches!(cover("Song 6", 500), (false, _)));
+        std::fs::remove_dir_all(&dir).unwrap();
         drop(conn);
-        assert!(next(1000).0.is_none());
+        let t = Instant::now();
+        while !matches!(reports.try_recv(), Ok(Report::Media(None))) {
+            assert!(t.elapsed() < Duration::from_secs(1));
+            std::thread::sleep(Duration::from_millis(1));
+        }
     }
 }

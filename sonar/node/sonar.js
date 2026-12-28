@@ -1,4 +1,4 @@
-// Sonar SDK for Node.js, 0.2.0 (this file and the sonar-cli program, no packages). https://sunflare.me/docs/sonar-sdk
+// Sonar SDK for Node.js, 0.2.1 (this file and the sonar-cli program, no packages). https://sunflare.me/docs/sonar-sdk
 //
 // What this computer is playing, in any app that shows up in the system's own media controls (Spotify, a browser,
 // VLC...): the song, its cover, where it is, and the player's buttons, as they change. Windows 10 and 11, and Linux.
@@ -18,7 +18,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const BUTTONS = ['playpause', 'next', 'previous', 'shuffle', 'repeat'];
 
 /** Where sonar-cli is: beside this file, or where the package and the SDK's download have it. null: not there, or none for this system. */
