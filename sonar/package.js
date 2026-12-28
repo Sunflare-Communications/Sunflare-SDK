@@ -12,8 +12,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const zlib = require('zlib');
 const { spawnSync } = require('child_process');
+const { zip } = require('../zip.js');
 
 const root = fs.realpathSync.native(__dirname);
 const target = path.join(path.resolve(root, process.env.CARGO_TARGET_DIR || 'target'), 'sonar-sdk');
@@ -113,42 +113,6 @@ function notices() {
   if (left.length) parts.push(`Under the licence they name, with no file of their own for it:\n${left.join('\n')}`);
   for (const [text, of] of texts) parts.push(`${rule}\n${of.join('\n')}\n${rule}\n${text}`);
   return parts.join('\n\n') + '\n';
-}
-
-// A zip with Unix file modes, so the Linux program can be run where it's unpacked.
-function zip(list) {
-  const body = [], index = [];
-  let offset = 0;
-  const now = new Date();
-  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
-  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
-  for (const [name, bytes, runs] of list) {
-    const title = Buffer.from(name), packed = zlib.deflateRawSync(bytes, { level: 9 });
-    const fields = Buffer.alloc(26);
-    fields.writeUInt16LE(20, 0); // needs 2.0
-    fields.writeUInt16LE(0x800, 2); // UTF-8 names
-    fields.writeUInt16LE(8, 4); // deflate
-    fields.writeUInt16LE(time, 6);
-    fields.writeUInt16LE(date, 8);
-    fields.writeUInt32LE(zlib.crc32(bytes), 10);
-    fields.writeUInt32LE(packed.length, 14);
-    fields.writeUInt32LE(bytes.length, 18);
-    fields.writeUInt16LE(title.length, 22);
-    const head = Buffer.concat([Buffer.from('PK\x03\x04', 'latin1'), fields, title]);
-    body.push(head, packed);
-    const more = Buffer.alloc(14);
-    more.writeUInt32LE(((runs ? 0o100755 : 0o100644) << 16) >>> 0, 6);
-    more.writeUInt32LE(offset, 10);
-    index.push(Buffer.concat([Buffer.from('PK\x01\x02\x14\x03', 'latin1'), fields, more, title]));
-    offset += head.length + packed.length;
-  }
-  const entries = Buffer.concat(index), end = Buffer.alloc(22);
-  end.write('PK\x05\x06', 0, 'latin1');
-  end.writeUInt16LE(list.length, 8);
-  end.writeUInt16LE(list.length, 10);
-  end.writeUInt32LE(entries.length, 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...body, entries, end]);
 }
 
 function fail(why) {

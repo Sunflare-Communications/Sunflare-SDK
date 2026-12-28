@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    For your editor: completion and errors while you write a plugin. Open this folder, and every .cs file in it knows the
+    Sunflare API in api/. The plugin itself is what heliosc writes, not what dotnet build makes: heliosc also refuses the
+    parts of .NET a plugin can't use.
+  -->
+  <PropertyGroup>
+    <!-- what heliosc compiles against, and the C# it reads -->
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- 626: the methods in api/Lua.cs have no body on purpose, heliosc makes them -->
+    <NoWarn>$(NoWarn);626</NoWarn>
+  </PropertyGroup>
+
+</Project>

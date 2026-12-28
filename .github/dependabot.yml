@@ -1,5 +1,5 @@
 # Dependabot version updates, as in Sunflare's other repos: patch and minor bumps in one PR per folder, majors one PR each.
-# The bot library and Rich Presence have no dependencies.
+# The bot library, the plugins and Rich Presence have no dependencies.
 
 version: 2
 
