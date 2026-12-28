@@ -17,7 +17,7 @@ web-time = "1"
 
 # (both at the app's versions: nothing is built twice)
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media", "Media_Control", "Storage_Streams"] }
+windows = { version = "0.101", features = ["Foundation", "Foundation_Collections", "Media", "Media_Control", "Storage_Streams"] }
 windows-future = "0.3"
 
 [target.'cfg(target_os = "linux")'.dependencies]
